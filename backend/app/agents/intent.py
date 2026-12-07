@@ -26,6 +26,22 @@ MODELS = [m.strip() for m in (
 _client = None
 
 
+def gemini_http_options(**options):
+    """Gemini connection settings, through the US helper when one is set.
+
+    Google refuses the main server's Singapore address ("User location is not
+    supported"), so GEMINI_BASE_URL can point at the gemini-proxy service.
+    Returns None when nothing needs changing.
+    """
+    base_url = (_ENV.get("GEMINI_BASE_URL") or "").strip().rstrip("/")
+    if base_url:
+        options["base_url"] = base_url
+        token = (_ENV.get("GEMINI_PROXY_TOKEN") or "").strip()
+        if token:
+            options["headers"] = {"x-proxy-token": token}
+    return types.HttpOptions(**options) if options else None
+
+
 def _get_client():
     global _client
     if _client is None:
@@ -35,7 +51,7 @@ def _get_client():
         # Wait at most 20 seconds and don't retry for minutes - a user is waiting.
         _client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(
+            http_options=gemini_http_options(
                 timeout=20_000,
                 retry_options=types.HttpRetryOptions(attempts=1),
             ),

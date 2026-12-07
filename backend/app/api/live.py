@@ -81,7 +81,7 @@ def _config(role: str) -> types.LiveConnectConfig:
 @contextlib.asynccontextmanager
 async def open_live_session(role: str):
     """Connect to the first Live model that works. Tests replace this."""
-    client = genai.Client(api_key=_ENV.get("GEMINI_API_KEY"))
+    client = genai.Client(api_key=_ENV.get("GEMINI_API_KEY"), http_options=intent.gemini_http_options())
     last_error = None
     for model in LIVE_MODELS:
         # Only CONNECTING falls back to the next model; a problem during the
