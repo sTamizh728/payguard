@@ -10,6 +10,7 @@ from app.api.shop import router as shop_router
 from app.api.phone import router as phone_router
 from app.api.live import router as live_router
 from app.api.track import router as track_router
+from app.core.helper_wake import WakeHelperMiddleware
 
 from fastapi import FastAPI
 from sqlalchemy import text
@@ -47,6 +48,8 @@ with engine.begin() as connection:
         "paid_at TIMESTAMP WITH TIME ZONE", "transaction_id VARCHAR(50)", "ship_to VARCHAR(400)",
     ):
         connection.execute(text(f"ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS {column}"))
+
+app.add_middleware(WakeHelperMiddleware)
 
 app.include_router(auth_router)
 app.include_router(chat_router)
