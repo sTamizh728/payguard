@@ -1,0 +1,29 @@
+# Keeps the main PayGuard server on Render awake. Runs on GitHub's servers,
+# so it works when no computer is on. GitHub may start a run a few minutes
+# late, so it runs every 10 minutes (Render sleeps after 15 idle minutes).
+# Only the main server is pinged: the Gemini helper is woken by app use.
+name: Keep PayGuard awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the main server
+        run: |
+          for try in 1 2 3; do
+            if curl -fsS --max-time 90 -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n" \
+                https://payguard-api-0msk.onrender.com/health; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Server did not answer after 3 tries"
+          exit 1
